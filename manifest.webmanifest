@@ -1,6 +1,6 @@
 {
-  "name": "Python Calculator PWA",
-  "short_name": "PyCalc",
+  "name": "Kaz's First Python",
+  "short_name": "KazPython",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#0f172a",
