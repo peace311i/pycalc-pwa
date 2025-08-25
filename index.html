@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kaz's First Python</title>
     <meta name="theme-color" content="#111827" />
-    <link rel="manifest" href="manifest.webmanifest">
+    <!-- マニフェストのキャッシュ更新用クエリ -->
+    <link rel="manifest" href="manifest.webmanifest?v=3">
     <style>
       * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
       body { margin: 0; background: #0f172a; color: #e5e7eb; display: flex; min-height: 100vh; align-items: center; justify-content: center; }
@@ -20,7 +21,9 @@
       button:active { transform: scale(.98); }
       .op { background: #1f2937; }
       .eq { background: #4b5563; }
+      .ac { background: #f97316; color: #fff; }  /* オレンジのAC */
       .span-2 { grid-column: span 2; }
+      .span-4 { grid-column: 1 / -1; }          /* = を行全幅に */
       footer { padding: 10px 16px; font-size: 12px; opacity: .7; text-align: center; }
       a { color: #93c5fd; }
     </style>
@@ -51,7 +54,10 @@
           });
         });
         document.getElementById('clear').addEventListener('click', () => disp.value = '');
-        document.getElementById('del').addEventListener('click', () => disp.value = disp.value.slice(0, -1));
+        // ←（バックスペース）
+        document.getElementById('del').addEventListener('click', () => {
+          disp.value = disp.value.slice(0, -1);
+        });
         document.getElementById('eq').addEventListener('click', async () => {
           if (!pyodideReady) { alert('Python is not ready yet.'); return; }
           try {
@@ -68,7 +74,7 @@
       async function registerSW() {
         if ('serviceWorker' in navigator) {
           try {
-            await navigator.serviceWorker.register('./service-worker.js');
+            await navigator.serviceWorker.register('./service-worker.js?v=3'); // SWもキャッシュ更新
           } catch (e) {
             console.warn('SW registration failed', e);
           }
@@ -88,15 +94,19 @@
         <h1>Kaz's First Python</h1>
         <div id="status">Loading Python…</div>
       </header>
+
       <div class="display">
         <input id="display" placeholder="0" inputmode="decimal" autocomplete="off" />
       </div>
+
       <div class="keys">
-        <button id="clear" class="op">AC</button>
-        <button id="del" class="op">DEL</button>
+        <!-- 1行目：AC をオレンジ、← は取り消し -->
+        <button id="clear" class="ac">AC</button>
+        <button id="del" class="op" aria-label="Backspace">←</button>
         <button data-v="(" class="op">(</button>
         <button data-v=")" class="op">)</button>
 
+        <!-- 2〜4行目：数字＆演算子 -->
         <button data-v="7">7</button>
         <button data-v="8">8</button>
         <button data-v="9">9</button>
@@ -112,14 +122,15 @@
         <button data-v="3">3</button>
         <button data-v="-" class="op">−</button>
 
+        <!-- 5行目：0 をワイド、00 追加、+ -->
         <button data-v="0" class="span-2">0</button>
-        <button data-v=".">.</button>
+        <button data-v="00">00</button>
         <button data-v="+" class="op">＋</button>
 
-        <button id="eq" class="eq span-2">=</button>
-        <button data-v="**" class="op">^</button>
-        <button data-v="%" class="op">%</button>
+        <!-- 6行目：= は行全幅 -->
+        <button id="eq" class="eq span-4">=</button>
       </div>
+
       <footer>
         Offline install works best after hosting via HTTPS (e.g. GitHub Pages). Python runs in-browser via <code>Pyodide</code>.
       </footer>
